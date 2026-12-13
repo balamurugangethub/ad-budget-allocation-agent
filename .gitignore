@@ -1,0 +1,6 @@
+.env
+code/.env
+code/cache/
+code/traces/
+__pycache__/
+*.zip
