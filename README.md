@@ -58,26 +58,62 @@ flowchart TB
         USE["usage_report.py<br/>calls, tokens, cost"]
     end
 
-    REQ --> T1
+    REQ f1@--> T1
     DB1 --> T1
     DB2 --> T2
     DB3 --> T3
     DB4 --> MED
-    T1 --> T2 --> T4
+    T1 f2@--> T2 f3@--> T4
     T3 --> T4
-    T4 --> T5 --> EV
+    T4 f4@--> T5 f5@--> EV
     MED <--> MC
     MED --> EV
-    EV --> PL
+    EV f6@--> PL
     EX --> PL
-    PL --> VA
+    PL f7@--> VA
     VA -- "errors on attempt 1 or 2" --> RP --> PL
     RP -- "attempt 3" --> ESC --> VA
     VA -- "still invalid" --> ERR
-    VA -- "valid" --> TR
-    TR --> CSV --> EVAL
+    VA f8@-- "valid" --> TR
+    TR f9@--> CSV f10@--> EVAL
     TR --> USE
+
+    f1@{ animate: true }
+    f2@{ animate: true }
+    f3@{ animate: true }
+    f4@{ animate: true }
+    f5@{ animate: true }
+    f6@{ animate: true }
+    f7@{ animate: true }
+    f8@{ animate: true }
+    f9@{ animate: true }
+    f10@{ animate: true }
+
+    classDef input fill:#FFF4D6,stroke:#B7791F,color:#5A3E00,stroke-width:2px
+    classDef db fill:#E3ECE0,stroke:#4A6B52,color:#1F2A24,stroke-width:2px
+    classDef code fill:#DCE6FA,stroke:#2B4FA0,color:#14285A,stroke-width:2px
+    classDef ai fill:#EFE3FA,stroke:#7B3FB5,color:#3A1660,stroke-width:2px
+    classDef check fill:#FFE8D6,stroke:#C05621,color:#5A2500,stroke-width:3px
+    classDef bad fill:#FADCDA,stroke:#B8322B,color:#5A1010,stroke-width:2px
+    classDef good fill:#D9F2E3,stroke:#2F855A,color:#0F3D24,stroke-width:2px
+
+    class REQ,EX input
+    class DB1,DB2,DB3,DB4,MC db
+    class T1,T2,T3,T4,T5,EV code
+    class MED,PL,ESC ai
+    class VA check
+    class RP,ERR bad
+    class TR,CSV,EVAL,USE good
+
+    style IN fill:transparent,stroke:#B7791F,stroke-dasharray:5 5
+    style DATA fill:transparent,stroke:#4A6B52,stroke-dasharray:5 5
+    style TOOLS fill:transparent,stroke:#2B4FA0,stroke-dasharray:5 5
+    style VISION fill:transparent,stroke:#7B3FB5,stroke-dasharray:5 5
+    style AGENT fill:transparent,stroke:#C05621,stroke-dasharray:5 5
+    style OUT fill:transparent,stroke:#2F855A,stroke-dasharray:5 5
 ```
+
+**Reading the diagram:** 🟨 input, 🟩 stored data, 🟦 plain code (no AI), 🟪 Gemini calls, 🟧 the validator gate, 🟥 rejection paths, 🟢 outputs. The moving dashes trace one request's happy path from question to `output.csv`. Use the diagram's zoom and pan buttons to explore it.
 
 **Why this shape:** code computes every number before the model sees it, the model only chooses among checked options, and nothing reaches `output.csv` without passing the validator. Reports dated after a request's `as_of` cutoff are never read, so no future data leaks into a decision.
 
